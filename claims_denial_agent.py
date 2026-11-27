@@ -376,7 +376,7 @@ class StreamlinedAgent:
     Just execute tools in sequence based on state machine.
     """
     
-    def __init__(self, api_key: str, model_name: str = "llama-3.3-70b-versatile"):
+    def __init__(self, api_key: str, model_name: str = "openai/gpt-oss-120b"):
         self.llm = ChatGroq(
             model=model_name,
             groq_api_key=api_key,
@@ -528,7 +528,7 @@ def main():
         
         model_name = st.selectbox(
             "Model",
-            ["llama-3.3-70b-versatile", "llama-3.1-8b-instant"],
+            [os.getenv("GROQ_MODEL", "openai/gpt-oss-120b")],
             index=0
         )
         

@@ -1,0 +1,74 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 4 0 R /F2 5 0 R >> >> /Contents 6 0 R >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>
+endobj
+6 0 obj
+<< /Length 1802 >>
+stream
+BT
+14 TL
+72 740 Td
+/F2 11 Tf (Example Health Plan \(FICTIONAL SAMPLE\)) Tj T*
+/F1 11 Tf (Claims Department, PO Box 0000, Sampletown, ST 00000) Tj T*
+/F1 11 Tf () Tj T*
+/F1 11 Tf (Date: October 14, 2026) Tj T*
+/F1 11 Tf () Tj T*
+/F1 11 Tf (Riverside Sample Medical Group) Tj T*
+/F1 11 Tf (Attn: Billing Office) Tj T*
+/F1 11 Tf () Tj T*
+/F2 11 Tf (NOTICE OF CLAIM DENIAL) Tj T*
+/F1 11 Tf () Tj T*
+/F1 11 Tf (Claim Number: SAMPLE-2026-000123) Tj T*
+/F1 11 Tf (Patient Name: Jane Sample) Tj T*
+/F1 11 Tf (Member ID: XSM000000001) Tj T*
+/F1 11 Tf (Date of Service: 09/22/2026) Tj T*
+/F1 11 Tf (Billed Amount: $1,850.00) Tj T*
+/F1 11 Tf (Procedure \(CPT\): 72148 - MRI lumbar spine without contrast) Tj T*
+/F1 11 Tf (Diagnosis \(ICD-10\): M54.16 - Radiculopathy, lumbar region) Tj T*
+/F1 11 Tf () Tj T*
+/F2 11 Tf (Reason for Denial) Tj T*
+/F1 11 Tf (This claim has been denied. Prior authorization was required for the) Tj T*
+/F1 11 Tf (advanced imaging service listed above and was not obtained before the) Tj T*
+/F1 11 Tf (date of service. Claim Adjustment Reason Code \(CARC\) 197: Precertification/) Tj T*
+/F1 11 Tf (authorization/notification absent. Amount denied: $1,850.00.) Tj T*
+/F1 11 Tf (Amount paid: $0.00.) Tj T*
+/F1 11 Tf () Tj T*
+/F2 11 Tf (Your Appeal Rights) Tj T*
+/F1 11 Tf (You may request a reconsideration of this decision within 180 days of the) Tj T*
+/F1 11 Tf (date of this notice. Please include a copy of this letter, the relevant) Tj T*
+/F1 11 Tf (medical records, and any documentation supporting medical necessity or) Tj T*
+/F1 11 Tf (retroactive authorization.) Tj T*
+/F1 11 Tf () Tj T*
+/F1 11 Tf (Sincerely,) Tj T*
+/F1 11 Tf (Claims Review Unit, Example Health Plan) Tj T*
+/F1 11 Tf () Tj T*
+/F1 11 Tf (THIS IS A FICTIONAL DOCUMENT CREATED FOR SOFTWARE TESTING ONLY.) Tj T*
+ET
+endstream
+endobj
+xref
+0 7
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000251 00000 n 
+0000000321 00000 n 
+0000000396 00000 n 
+trailer
+<< /Size 7 /Root 1 0 R >>
+startxref
+2250
+%%EOF

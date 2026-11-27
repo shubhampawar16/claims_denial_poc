@@ -216,86 +216,6 @@ Format the letter as a complete, ready-to-use document."""
 # FILE PARSERS
 # ============================================================================
 
-class EDIParser:
-    """Parser for 835/837 EDI files"""
-    
-    @staticmethod
-    def parse_835_remittance(file_content: str) -> dict:
-        """Parse 835 remittance advice file"""
-        # Simplified parser - in production use python-edi library
-        lines = file_content.strip().split('\n')
-        
-        data = {
-            "claim_number": "",
-            "patient_name": "",
-            "service_date": "",
-            "billed_amount": 0.0,
-            "paid_amount": 0.0,
-            "denial_codes": [],
-            "denial_text": ""
-        }
-        
-        for line in lines:
-            segments = line.split('*')
-            
-            if segments[0] == 'CLP':  # Claim Payment Information
-                data["claim_number"] = segments[1]
-                data["billed_amount"] = float(segments[3])
-                data["paid_amount"] = float(segments[4])
-            
-            elif segments[0] == 'NM1':  # Patient Name
-                data["patient_name"] = f"{segments[3]} {segments[4]}"
-            
-            elif segments[0] == 'DTM':  # Service Date
-                if segments[1] == '232':
-                    data["service_date"] = segments[2]
-            
-            elif segments[0] == 'CAS':  # Claim Adjustment
-                data["denial_codes"].append(segments[2])
-                if len(segments) > 3:
-                    data["denial_text"] += f" {segments[2]}: Adjustment amount ${segments[3]}"
-        
-        return data
-    
-    @staticmethod
-    def parse_837_claim(file_content: str) -> dict:
-        """Parse 837 claim file"""
-        lines = file_content.strip().split('\n')
-        
-        data = {
-            "claim_number": "",
-            "patient_name": "",
-            "service_date": "",
-            "billed_amount": 0.0,
-            "cpt_codes": [],
-            "diagnosis": ""
-        }
-        
-        for line in lines:
-            segments = line.split('*')
-            
-            if segments[0] == 'CLM':  # Claim Information
-                data["claim_number"] = segments[1]
-                data["billed_amount"] = float(segments[2])
-            
-            elif segments[0] == 'NM1':  # Name
-                if segments[1] == 'IL':  # Insured/Patient
-                    data["patient_name"] = f"{segments[3]} {segments[4]}"
-            
-            elif segments[0] == 'DTP':  # Date
-                if segments[1] == '472':  # Service Date
-                    data["service_date"] = segments[3]
-            
-            elif segments[0] == 'SV1':  # Professional Service
-                cpt = segments[1].split(':')[1] if ':' in segments[1] else segments[1]
-                data["cpt_codes"].append(cpt)
-            
-            elif segments[0] == 'HI':  # Health Care Diagnosis Code
-                dx = segments[1].split(':')[1] if ':' in segments[1] else segments[1]
-                data["diagnosis"] = dx
-        
-        return data
-
 class PDFParser:
     """Parser for denial letters in PDF format"""
     
@@ -714,9 +634,9 @@ def main():
                 st.success("✅ Letter downloaded!")
         
         with col2:
-            if st.button("📋 Copy to Clipboard", use_container_width=True):
+            # st.code renders a built-in copy-to-clipboard icon in its top-right corner
+            with st.expander("📋 Copy to Clipboard"):
                 st.code(edited_letter, language=None)
-                st.info("Copy the text from the box above")
         
         # with col3:
         #     if st.button("🔄 Start New Analysis", use_container_width=True):

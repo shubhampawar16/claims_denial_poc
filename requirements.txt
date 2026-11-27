@@ -1,29 +1,19 @@
-# Core Dependencies
+# Core
 streamlit>=1.28.0
 langchain>=0.3.0
 langchain-core>=0.3.0
-langchain-google-genai>=1.0.0
-google-generativeai>=0.3.0
-
-# Data Processing
 pydantic>=2.0.0
-PyPDF2>=3.0.0
-python-dateutil>=2.8.0
-
-# EDI Processing (optional - for production)
-# python-edi>=1.0.0  # Uncomment for full EDI support
-
-# Utilities
 python-dotenv>=1.0.0
-pandas>=2.0.0
 
-# Development (optional)
-pytest>=7.4.0
-black>=23.0.0
-flake8>=6.0.0
+# LLM providers
+langchain-groq>=0.1.0          # main app (Groq Llama)
+langchain-google-genai>=1.0.0  # Gemini version
+google-generativeai>=0.3.0     # Gemini version
 
-# LangChain Groq
-langchain-groq>=0.1.0
+# Document parsing
+PyPDF2>=3.0.0
+
+# Web lookups (agentic variant)
 duckduckgo-search>=4.0.0
 
 # Observability (optional - app runs without it)

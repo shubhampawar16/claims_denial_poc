@@ -7,7 +7,7 @@ An AI-assisted proof of concept for healthcare revenue cycle teams. Upload a pay
 3. **Analyze** the denial: category, root cause, key findings, required documents, next actions, and appeal success likelihood
 4. **Draft** a professional, editable appeal letter ready to download
 
-Built with **LangChain**, **Groq (Llama 3.3 70B)**, **Pydantic** structured outputs, and **Streamlit**, with optional **Langfuse** tracing for every LLM call.
+Built with **LangChain**, **Groq** (default model `openai/gpt-oss-120b`, configurable), **Pydantic** structured outputs, and **Streamlit**, with optional **Langfuse** tracing for every LLM call.
 
 > ⚠️ This is a proof of concept. Do not upload real patient data (PHI) unless you have the proper agreements in place with the LLM provider. Review every generated letter before sending it.
 
@@ -22,7 +22,6 @@ flowchart LR
     subgraph APP["Streamlit app — claims_denial_groq_llama.py"]
         UI[Streamlit UI<br/>4-step workflow<br/>session_state]
         PP[PDFParser<br/>PyPDF2 text extraction]
-        EDI[EDIParser<br/>835 / 837 helpers]
 
         subgraph CHAINS["LangChain chains — prompt | LLM | parser"]
             V[PDFValidator<br/>→ PDFValidationResult]
@@ -42,7 +41,7 @@ flowchart LR
     G -->|draft letter| UI
     UI -->|Download .txt| U
 
-    CHAINS <-->|ChatGroq API| GROQ[(Groq Cloud<br/>llama-3.3-70b-versatile)]
+    CHAINS <-->|ChatGroq API| GROQ[(Groq Cloud<br/>GROQ_MODEL · default openai/gpt-oss-120b)]
     CHAINS -.->|CallbackHandler, optional| LF[(Langfuse<br/>traces, tokens, latency)]
     ENV[/.env<br/>GROQ_API_KEY<br/>LANGFUSE_*/] -.-> APP
 ```
@@ -58,7 +57,7 @@ sequenceDiagram
     participant EXT as PDFClaimExtractor
     participant ANA as DenialAnalyzer
     participant GEN as AppealLetterGenerator
-    participant LLM as Groq Llama 3.3 70B
+    participant LLM as Groq LLM (gpt-oss-120b)
 
     User->>UI: Step 1 – upload denial letter PDF
     UI->>PDF: extract_text_from_pdf()
@@ -97,7 +96,6 @@ sequenceDiagram
 | `PDFClaimExtractor` | Pulls structured claim fields out of the letter, with `UNKNOWN` defaults when a field is missing | `ClaimData` |
 | `DenialAnalyzer` | Classifies the denial and produces an action plan | `DenialAnalysis` (`category`, `confidence`, `root_cause`, `key_findings`, `required_documents`, `suggested_actions`, `success_probability`) |
 | `AppealLetterGenerator` | Writes a formal appeal letter from the claim and the analysis | Letter text |
-| `EDIParser` | Simplified parsers for X12 **835** (remittance) and **837** (claim) segments | `dict` |
 | Langfuse `CallbackHandler` | Attached to every chain when configured; traces prompts, outputs, tokens, and latency | — |
 
 Each LLM component is a LangChain Expression Language chain: `ChatPromptTemplate | ChatGroq | PydanticOutputParser`. That gives typed, validated JSON instead of free text.
@@ -112,10 +110,13 @@ Prior authorization · Coding/documentation error · Service not covered · Time
 
 | File | Description |
 |---|---|
-| [`claims_denial_groq_llama.py`](claims_denial_groq_llama.py) | **Main app.** Groq Llama 3.3 70B, PDF validation, Langfuse tracing |
+| [`claims_denial_groq_llama.py`](claims_denial_groq_llama.py) | **Main app.** Groq-hosted LLM, PDF validation, Langfuse tracing. (The file name is historical: it originally ran on Llama 3.3, which Groq has since retired.) |
 | [`claims_denial_python.py`](claims_denial_python.py) | Earlier version of the same workflow on Google Gemini (`gemini-2.5-flash-lite`) |
 | [`claims_denial_agent.py`](claims_denial_agent.py) | Agentic variant: a deterministic 7-step tool workflow (extract → validate CPT → validate diagnosis → payer policy → medical necessity → analyze → letter) with DuckDuckGo web lookups |
-| [`requirements.txt`](requirements.txt) | Python dependencies |
+| [`samples/`](samples/) | A fictional denial letter PDF to try the app with, and the script that generates it |
+| [`tests/`](tests/) | Offline unit tests (no API key or network needed) |
+| [`requirements.txt`](requirements.txt) | Runtime dependencies |
+| [`requirements-dev.txt`](requirements-dev.txt) | Test and lint tools |
 | [`.env.example`](.env.example) | Template for the environment variables the apps read |
 
 ---
@@ -154,6 +155,7 @@ cp .env.example .env        # Windows: copy .env.example .env
 
 ```env
 GROQ_API_KEY=your_groq_api_key
+GROQ_MODEL=openai/gpt-oss-120b   # optional; any chat model your Groq org can use
 
 # Optional – Langfuse tracing
 LANGFUSE_PUBLIC_KEY=pk-lf-...
@@ -164,12 +166,14 @@ LANGFUSE_BASE_URL=http://localhost:3000   # or https://cloud.langfuse.com
 GOOGLE_API_KEY=your_google_api_key
 ```
 
+Groq retires models from time to time. If you see a `model_not_found` error, pick a current model from the [Groq models page](https://console.groq.com/docs/models) and set `GROQ_MODEL`.
+
 If Langfuse is not installed or not configured, the app logs `Langfuse not available` and keeps running without tracing.
 
 ### Run
 
 ```bash
-# Main app (Groq Llama)
+# Main app (Groq)
 streamlit run claims_denial_groq_llama.py
 
 # Gemini version
@@ -180,6 +184,19 @@ streamlit run claims_denial_agent.py
 ```
 
 Then open http://localhost:8501.
+
+### Try it with the sample letter
+
+Upload [`samples/sample_denial_letter.pdf`](samples/sample_denial_letter.pdf). It is a **fictional** prior-authorization denial for a lumbar MRI, with no real patient or payer data. The app should accept it as a denial letter, prefill the claim fields, and classify it as an authorization denial.
+
+### Run the tests
+
+```bash
+pip install -r requirements-dev.txt
+pytest
+```
+
+The tests cover PDF text extraction and the data models. They don't call any LLM, so no API key is needed.
 
 ---
 
@@ -200,9 +217,9 @@ Use **Start New Analysis** in the sidebar to reset the session.
 |---|---|
 | UI | Streamlit |
 | Orchestration | LangChain (LCEL chains, `PydanticOutputParser`) |
-| LLM | Groq `llama-3.3-70b-versatile` (Gemini `gemini-2.5-flash-lite` in the earlier version) |
+| LLM | Groq `openai/gpt-oss-120b` by default, set via `GROQ_MODEL` (Gemini `gemini-2.5-flash-lite` in the earlier version) |
 | Schemas | Pydantic v2 |
-| Document parsing | PyPDF2; simple X12 835/837 parser |
+| Document parsing | PyPDF2 |
 | Observability | Langfuse (optional) |
 | Web lookups (agentic variant) | DuckDuckGo Search |
 
@@ -211,12 +228,15 @@ Use **Start New Analysis** in the sidebar to reset the session.
 ## Limitations & next steps
 
 - PyPDF2 reads text only, so **scanned/image PDFs need OCR**, which is not implemented yet.
-- The EDI 835/837 parser is a simplified demo. Use a full X12 library in production.
 - Validation reads only the first 3,000 characters of the document.
 - Appeal letters are drafts and need human review before submission.
-- Possible next steps: OCR, payer-specific letter templates, a CARC/RARC code lookup, batch processing, a test suite, and a PHI de-identification step before LLM calls.
+- Possible next steps: OCR, X12 835/837 (EDI) file input, payer-specific letter templates, a CARC/RARC code lookup, batch processing, and a PHI de-identification step before LLM calls.
 
 ---
+
+## License
+
+[MIT](LICENSE)
 
 ## Disclaimer
 

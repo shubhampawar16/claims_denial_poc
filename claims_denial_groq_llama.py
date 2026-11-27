@@ -1,7 +1,7 @@
 # claims_denial_analyzer_groq.py
 """
 Claims Denial Reason Analyzer & Appeal Letter Drafting System
-Python implementation with LangChain and Groq (llama-3.3-70b-versatile)
+Python implementation with LangChain and Groq (default model: openai/gpt-oss-120b)
 """
 
 import streamlit as st
@@ -18,6 +18,10 @@ import os
 from dotenv import load_dotenv
 
 load_dotenv()
+
+# Groq model used by every chain. Override with GROQ_MODEL in .env
+# (Groq retires models over time; list available ones at https://console.groq.com/docs/models).
+DEFAULT_MODEL = os.getenv("GROQ_MODEL", "openai/gpt-oss-120b")
 
 # Initialize Langfuse for LLM tracking
 # Langfuse CallbackHandler automatically reads from environment variables:
@@ -75,15 +79,15 @@ class PDFValidationResult(BaseModel):
 # ============================================================================
 
 class DenialAnalyzer:
-    """Core LangChain-based denial analysis engine using Groq Llama-3.3-70b-versatile"""
+    """Core LangChain-based denial analysis engine using Groq"""
     
-    def __init__(self, api_key: str, model_name: str = "llama-3.3-70b-versatile"):
+    def __init__(self, api_key: str, model_name: str = DEFAULT_MODEL):
         """
-        Initialize with Groq Llama model
+        Initialize with Groq model
         
         Args:
             api_key: Groq API key
-            model_name: Groq model name (llama-3.3-70b-versatile, llama-3.1-70b-versatile, etc.)
+            model_name: Groq model name (defaults to GROQ_MODEL / openai/gpt-oss-120b)
         """
         self.llm = ChatGroq(
             model=model_name,
@@ -169,11 +173,11 @@ Provide your analysis in the specified JSON format."""
         return result
 
 class AppealLetterGenerator:
-    """LangChain-based appeal letter generator using Groq Llama-3.3-70b-versatile"""
+    """LangChain-based appeal letter generator using Groq"""
     
-    def __init__(self, api_key: str, model_name: str = "llama-3.3-70b-versatile"):
+    def __init__(self, api_key: str, model_name: str = DEFAULT_MODEL):
         """
-        Initialize with Groq Llama model
+        Initialize with Groq model
         
         Args:
             api_key: Groq API key
@@ -261,86 +265,6 @@ Format the letter as a complete, ready-to-use document."""
 # FILE PARSERS
 # ============================================================================
 
-class EDIParser:
-    """Parser for 835/837 EDI files"""
-    
-    @staticmethod
-    def parse_835_remittance(file_content: str) -> dict:
-        """Parse 835 remittance advice file"""
-        # Simplified parser - in production use python-edi library
-        lines = file_content.strip().split('\n')
-        
-        data = {
-            "claim_number": "",
-            "patient_name": "",
-            "service_date": "",
-            "billed_amount": 0.0,
-            "paid_amount": 0.0,
-            "denial_codes": [],
-            "denial_text": ""
-        }
-        
-        for line in lines:
-            segments = line.split('*')
-            
-            if segments[0] == 'CLP':  # Claim Payment Information
-                data["claim_number"] = segments[1]
-                data["billed_amount"] = float(segments[3])
-                data["paid_amount"] = float(segments[4])
-            
-            elif segments[0] == 'NM1':  # Patient Name
-                data["patient_name"] = f"{segments[3]} {segments[4]}"
-            
-            elif segments[0] == 'DTM':  # Service Date
-                if segments[1] == '232':
-                    data["service_date"] = segments[2]
-            
-            elif segments[0] == 'CAS':  # Claim Adjustment
-                data["denial_codes"].append(segments[2])
-                if len(segments) > 3:
-                    data["denial_text"] += f" {segments[2]}: Adjustment amount ${segments[3]}"
-        
-        return data
-    
-    @staticmethod
-    def parse_837_claim(file_content: str) -> dict:
-        """Parse 837 claim file"""
-        lines = file_content.strip().split('\n')
-        
-        data = {
-            "claim_number": "",
-            "patient_name": "",
-            "service_date": "",
-            "billed_amount": 0.0,
-            "cpt_codes": [],
-            "diagnosis": ""
-        }
-        
-        for line in lines:
-            segments = line.split('*')
-            
-            if segments[0] == 'CLM':  # Claim Information
-                data["claim_number"] = segments[1]
-                data["billed_amount"] = float(segments[2])
-            
-            elif segments[0] == 'NM1':  # Name
-                if segments[1] == 'IL':  # Insured/Patient
-                    data["patient_name"] = f"{segments[3]} {segments[4]}"
-            
-            elif segments[0] == 'DTP':  # Date
-                if segments[1] == '472':  # Service Date
-                    data["service_date"] = segments[3]
-            
-            elif segments[0] == 'SV1':  # Professional Service
-                cpt = segments[1].split(':')[1] if ':' in segments[1] else segments[1]
-                data["cpt_codes"].append(cpt)
-            
-            elif segments[0] == 'HI':  # Health Care Diagnosis Code
-                dx = segments[1].split(':')[1] if ':' in segments[1] else segments[1]
-                data["diagnosis"] = dx
-        
-        return data
-
 class PDFParser:
     """Parser for denial letters in PDF format"""
     
@@ -360,11 +284,11 @@ class PDFParser:
             return ""
 
 class PDFValidator:
-    """Validate if PDF content is a claims denial letter using Groq Llama AI"""
+    """Validate if PDF content is a claims denial letter using Groq AI"""
     
-    def __init__(self, api_key: str, model_name: str = "llama-3.3-70b-versatile"):
+    def __init__(self, api_key: str, model_name: str = DEFAULT_MODEL):
         """
-        Initialize with Groq Llama model
+        Initialize with Groq model
         
         Args:
             api_key: Groq API key
@@ -455,11 +379,11 @@ Provide your validation result in the specified JSON format."""
 
 
 class PDFClaimExtractor:
-    """Extract structured claim information from denial letter PDFs using Groq Llama AI"""
+    """Extract structured claim information from denial letter PDFs using Groq AI"""
     
-    def __init__(self, api_key: str, model_name: str = "llama-3.3-70b-versatile"):
+    def __init__(self, api_key: str, model_name: str = DEFAULT_MODEL):
         """
-        Initialize with Groq Llama model
+        Initialize with Groq model
         
         Args:
             api_key: Groq API key
@@ -567,7 +491,7 @@ def init_session_state():
 
 def main():
     st.set_page_config(
-        page_title="Claims Denial Analyzer - Groq Llama",
+        page_title="Claims Denial Analyzer - Groq",
         page_icon="📋",
         layout="wide"
     )
@@ -576,7 +500,7 @@ def main():
     
     # Load API key from environment
     api_key = os.getenv("GROQ_API_KEY")
-    model_name = "llama-3.3-70b-versatile"  # Groq Llama model
+    model_name = DEFAULT_MODEL
     
     # Sidebar with minimal controls
     with st.sidebar:
@@ -611,19 +535,19 @@ def main():
         
         st.subheader("ℹ️ About")
         st.info(
-            "This tool uses LangChain and Groq's Llama-3.3-70b-versatile to analyze "
+            "This tool uses LangChain and an LLM hosted on Groq to analyze "
             "claim denials and generate professional appeal letters."
         )
         
         st.markdown("**Powered by:**")
-        st.markdown("- 🤖 Groq Llama-3.3-70b")
+        st.markdown(f"- 🤖 Groq · {model_name}")
         st.markdown("- 🔗 LangChain")
         st.markdown("- 🎈 Streamlit")
     
     # Main header
     st.title("📋 Claims Denial Analyzer & Appeal Letter Drafter")
     st.markdown(
-        "AI-powered denial analysis and appeal generation using **Groq Llama-3.3-70b-versatile**"
+        f"AI-powered denial analysis and appeal generation using **{model_name}** on Groq"
     )
     
     st.divider()
@@ -704,7 +628,7 @@ def main():
                             extracted_data = None
                             extraction_error = False
                             
-                            with st.spinner("🤖 Extracting claim information with Groq Llama AI..."):
+                            with st.spinner("🤖 Extracting claim information with Groq AI..."):
                                 try:
                                     extractor = PDFClaimExtractor(api_key, model_name)
                                     extracted_data = extractor.extract_claim_info(pdf_text)
@@ -833,13 +757,13 @@ def main():
         
         st.divider()
         
-        if st.button("🧠 Analyze Denial with Groq Llama AI", type="primary", use_container_width=True):
+        if st.button("🧠 Analyze Denial with Groq AI", type="primary", use_container_width=True):
             if not api_key:
                 st.error("⚠️ GROQ_API_KEY not found in .env file. Please add GROQ_API_KEY to your .env file.")
             elif not denial_text:
                 st.error("⚠️ Please provide at least the denial text to analyze")
             else:
-                with st.spinner("🔄 Analyzing denial with Groq Llama-3.3-70b..."):
+                with st.spinner("🔄 Analyzing denial with Groq..."):
                     try:
                         # Create claim data
                         claim_data = ClaimData(
@@ -926,7 +850,7 @@ def main():
         
         # Auto-generate appeal letter if not already generated
         if st.session_state.appeal_letter is None:
-            with st.spinner("📝 Generating appeal letter with Groq Llama..."):
+            with st.spinner("📝 Generating appeal letter with Groq..."):
                 try:
                     generator = AppealLetterGenerator(api_key, model_name)
                     letter = generator.generate_letter(claim_data, analysis)
@@ -970,9 +894,9 @@ def main():
                 st.success("✅ Letter downloaded!")
         
         with col2:
-            if st.button("📋 Copy to Clipboard", use_container_width=True):
+            # st.code renders a built-in copy-to-clipboard icon in its top-right corner
+            with st.expander("📋 Copy to Clipboard"):
                 st.code(edited_letter, language=None)
-                st.info("Copy the text from the box above")
 
 if __name__ == "__main__":
     main()
