@@ -1,0 +1,30 @@
+# Core Dependencies
+streamlit>=1.28.0
+langchain>=0.3.0
+langchain-core>=0.3.0
+langchain-google-genai>=1.0.0
+google-generativeai>=0.3.0
+
+# Data Processing
+pydantic>=2.0.0
+PyPDF2>=3.0.0
+python-dateutil>=2.8.0
+
+# EDI Processing (optional - for production)
+# python-edi>=1.0.0  # Uncomment for full EDI support
+
+# Utilities
+python-dotenv>=1.0.0
+pandas>=2.0.0
+
+# Development (optional)
+pytest>=7.4.0
+black>=23.0.0
+flake8>=6.0.0
+
+# LangChain Groq
+langchain-groq>=0.1.0
+duckduckgo-search>=4.0.0
+
+# Observability (optional - app runs without it)
+langfuse>=3.0.0
