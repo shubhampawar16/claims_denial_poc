@@ -28,18 +28,24 @@ DEFAULT_MODEL = os.getenv("GROQ_MODEL", "openai/gpt-oss-120b")
 # - LANGFUSE_PUBLIC_KEY
 # - LANGFUSE_SECRET_KEY  
 # - LANGFUSE_HOST (or LANGFUSE_BASE_URL)
-try:
-    from langfuse.langchain import CallbackHandler
-    # Set the environment variable for host if using LANGFUSE_BASE_URL
-    if os.getenv("LANGFUSE_BASE_URL") and not os.getenv("LANGFUSE_HOST"):
-        os.environ["LANGFUSE_HOST"] = os.getenv("LANGFUSE_BASE_URL")
-    
-    langfuse_handler = CallbackHandler()
-    LANGFUSE_AVAILABLE = True
-except (ImportError, Exception) as e:
-    langfuse_handler = None
-    LANGFUSE_AVAILABLE = False
-    print(f"Langfuse not available: {e}")
+# Tracing is enabled only when both keys are set; otherwise the app runs without it.
+langfuse_handler = None
+LANGFUSE_AVAILABLE = False
+if os.getenv("LANGFUSE_PUBLIC_KEY") and os.getenv("LANGFUSE_SECRET_KEY"):
+    try:
+        from langfuse.langchain import CallbackHandler
+        # Set the environment variable for host if using LANGFUSE_BASE_URL
+        if os.getenv("LANGFUSE_BASE_URL") and not os.getenv("LANGFUSE_HOST"):
+            os.environ["LANGFUSE_HOST"] = os.getenv("LANGFUSE_BASE_URL")
+
+        langfuse_handler = CallbackHandler()
+        LANGFUSE_AVAILABLE = True
+    except Exception as e:
+        print(f"Langfuse not available: {e}")
+else:
+    print("Langfuse not configured (LANGFUSE_PUBLIC_KEY / LANGFUSE_SECRET_KEY not set); tracing disabled")
+
+KEY_HELP = "Add it to your .env file (local) or to the app's Secrets (Streamlit Community Cloud)."
 
 # ============================================================================
 # DATA MODELS
@@ -506,14 +512,16 @@ def main():
     with st.sidebar:
         st.subheader("🤖 Model Information")
         st.info(f"**Model:** {model_name}\n\n**Provider:** Groq")
-        
+        if not api_key:
+            st.error(f"⚠️ **GROQ_API_KEY is not set.** {KEY_HELP}")
+
         # Langfuse tracking status
         if LANGFUSE_AVAILABLE and langfuse_handler:
             st.success("✅ **Langfuse Tracking:** Active")
-            st.caption(f"📊 Monitoring LLM calls at {os.getenv('LANGFUSE_BASE_URL', 'localhost:3000')}")
+            st.caption(f"📊 Sending traces to {os.getenv('LANGFUSE_HOST') or 'Langfuse Cloud'}")
         else:
             st.warning("⚠️ **Langfuse Tracking:** Disabled")
-            st.caption("Install langfuse to enable tracking")
+            st.caption("Set LANGFUSE_PUBLIC_KEY and LANGFUSE_SECRET_KEY to enable tracing")
         
         st.divider()
         
@@ -678,7 +686,7 @@ def main():
                     st.session_state.pdf_uploaded = True
                     st.session_state.pdf_validated = True
                     st.session_state.skip_pdf = False
-                    st.warning("⚠️ Please set GROQ_API_KEY in your .env file to enable PDF validation and auto-extraction.")
+                    st.warning(f"⚠️ GROQ_API_KEY is not set, so PDF validation and auto-extraction are off. {KEY_HELP}")
             else:
                 st.error("❌ Could not extract text from PDF. Please try a different file.")
 
@@ -759,7 +767,7 @@ def main():
         
         if st.button("🧠 Analyze Denial with Groq AI", type="primary", use_container_width=True):
             if not api_key:
-                st.error("⚠️ GROQ_API_KEY not found in .env file. Please add GROQ_API_KEY to your .env file.")
+                st.error(f"⚠️ GROQ_API_KEY is not set. {KEY_HELP}")
             elif not denial_text:
                 st.error("⚠️ Please provide at least the denial text to analyze")
             else:

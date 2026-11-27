@@ -1,20 +1,24 @@
+# Versions are bounded to the major releases the apps were tested with
+# (Python 3.11, November 2026), so a fresh install or cloud deploy
+# does not pull in a breaking release.
+
 # Core
-streamlit>=1.28.0
-langchain>=0.3.0
-langchain-core>=0.3.0
-pydantic>=2.0.0
-python-dotenv>=1.0.0
+streamlit>=1.40,<2
+langchain>=1.0,<2
+langchain-core>=1.0,<2
+pydantic>=2.0,<3
+python-dotenv>=1.0,<2
 
 # LLM providers
-langchain-groq>=0.1.0          # main app (Groq Llama)
-langchain-google-genai>=1.0.0  # Gemini version
-google-generativeai>=0.3.0     # Gemini version
+langchain-groq>=1.0,<2          # main app (Groq)
+langchain-google-genai>=4.0,<5  # Gemini version
+google-generativeai>=0.8,<1     # Gemini version
 
 # Document parsing
-PyPDF2>=3.0.0
+PyPDF2>=3.0,<4
 
-# Web lookups (agentic variant)
-duckduckgo-search>=4.0.0
+# Web lookups (agentic variant; ddgs is the renamed duckduckgo-search)
+ddgs>=9.0,<10
 
 # Observability (optional - app runs without it)
-langfuse>=3.0.0
+langfuse>=3.0,<4

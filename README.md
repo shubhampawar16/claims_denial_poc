@@ -118,6 +118,8 @@ Prior authorization · Coding/documentation error · Service not covered · Time
 | [`samples/`](samples/) | A fictional denial letter PDF to try the app with, and the script that generates it |
 | [`tests/`](tests/) | Offline unit tests (no API key or network needed) |
 | [`docs/`](docs/) | README screenshot |
+| [`.streamlit/secrets.toml.example`](.streamlit/secrets.toml.example) | Secrets template for Streamlit Community Cloud |
+| [`.github/workflows/tests.yml`](.github/workflows/tests.yml) | GitHub Actions: runs the tests on every push and pull request |
 | [`LANGFUSE_INTEGRATION.md`](LANGFUSE_INTEGRATION.md) | How Langfuse tracing is wired in and what it records |
 | [`requirements.txt`](requirements.txt) | Runtime dependencies |
 | [`requirements-dev.txt`](requirements-dev.txt) | Test and lint tools |
@@ -174,7 +176,7 @@ GOOGLE_API_KEY=your_google_api_key
 
 Groq retires models from time to time. If you see a `model_not_found` error, pick a current model from the [Groq models page](https://console.groq.com/docs/models) and set `GROQ_MODEL`.
 
-If Langfuse is not installed or not configured, the app logs `Langfuse not available` and keeps running without tracing.
+Tracing turns on only when both `LANGFUSE_PUBLIC_KEY` and `LANGFUSE_SECRET_KEY` are set. Without them, the sidebar shows **Langfuse Tracking: Disabled** and the app works normally.
 
 ### Run
 
@@ -190,6 +192,17 @@ streamlit run claims_denial_agent.py
 ```
 
 Then open http://localhost:8501.
+
+### Deploy to Streamlit Community Cloud
+
+The file to deploy is **`claims_denial_main.py`**.
+
+1. Go to [share.streamlit.io](https://share.streamlit.io) and click **Create app**, then choose to deploy from a GitHub repo.
+2. Repository: `shubhampawar16/claims_denial_poc` · Branch: `main` · **Main file path: `claims_denial_main.py`**
+3. Under **Advanced settings**, choose Python 3.11 and paste your keys into **Secrets**, using [`.streamlit/secrets.toml.example`](.streamlit/secrets.toml.example) as the template. At minimum you need `GROQ_API_KEY`. Streamlit exposes root-level secrets as environment variables, so the app reads them without code changes.
+4. Click **Deploy**. Streamlit installs `requirements.txt` automatically.
+
+For tracing on a cloud deploy, point `LANGFUSE_BASE_URL` at Langfuse Cloud or another public host, because `localhost` isn't reachable from Streamlit's servers. To deploy the Gemini or agentic version instead, set the main file path to `claims_denial_python.py` or `claims_denial_agent.py` and add the keys that version needs.
 
 ### Try it with the sample letter
 
@@ -231,6 +244,27 @@ Use **Start New Analysis** in the sidebar to reset the session.
 
 ---
 
+## POC coverage
+
+| POC component | Status | Where |
+|---|---|---|
+| Document intake (PDF upload, or manual entry) | ✅ Done | `PDFParser`, Step 1 UI |
+| Guardrail: reject documents that aren't denial letters | ✅ Done | `PDFValidator` |
+| Structured claim extraction | ✅ Done | `PDFClaimExtractor` → `ClaimData` |
+| Human review and editing of extracted fields | ✅ Done | Step 2 form |
+| Denial categorization, root cause and action plan | ✅ Done | `DenialAnalyzer` → `DenialAnalysis` |
+| Appeal letter drafting, editing and download | ✅ Done | `AppealLetterGenerator`, Step 4 |
+| Typed and validated LLM output | ✅ Done | Pydantic models + `PydanticOutputParser` |
+| Configurable model | ✅ Done | `GROQ_MODEL` |
+| LLM observability | ✅ Done (optional) | Langfuse `CallbackHandler` |
+| Alternative implementations | ✅ Done | Gemini version, agentic tool-workflow version |
+| Sample data | ✅ Done | `samples/sample_denial_letter.pdf` (fictional) |
+| Automated tests and CI | ✅ Done | `tests/`, GitHub Actions |
+| Cloud deployment | ✅ Ready | Streamlit Community Cloud (see above) |
+| OCR for scanned PDFs | ❌ Not yet | See next steps |
+| PHI de-identification, auth, audit log | ❌ Not yet | Needed before using real patient data |
+| Persistence and batch processing | ❌ Not yet | Single session, single claim at a time |
+
 ## Limitations & next steps
 
 - PyPDF2 reads text only, so **scanned/image PDFs need OCR**, which is not implemented yet.
@@ -250,6 +284,10 @@ Use **Start New Analysis** in the sidebar to reset the session.
 - **Tests added:** offline pytest tests for PDF extraction and the data models, with `requirements-dev.txt` and `pytest.ini`.
 - **Setup files added:** `.env.example` (a template; no keys are committed), MIT `LICENSE`, `.gitattributes`, a tighter `.gitignore`, and a cleaned-up `requirements.txt` without unused pandas and dateutil.
 - **README** now has architecture diagrams and a screenshot.
+- **Streamlit Cloud ready.** There are deploy instructions, a secrets template, and messages that point to `.env` or Secrets. The sidebar now warns up front when `GROQ_API_KEY` is missing.
+- **Langfuse status fixed.** The sidebar used to say "Active" even when no Langfuse keys were set. Tracing now turns on only when both keys are present.
+- **Pinned dependencies.** `requirements.txt` now has version bounds, and the agentic version uses `ddgs`, the renamed `duckduckgo-search`.
+- **CI.** A GitHub Actions workflow runs the tests on every push and pull request.
 
 ---
 
