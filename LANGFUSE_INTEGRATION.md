@@ -2,7 +2,7 @@
 
 ## ✅ Integration Complete
 
-Successfully integrated **Langfuse** LLM observability into `claims_denial_groq_llama.py` to track all LLM interactions, token usage, latency, and model performance.
+Successfully integrated **Langfuse** LLM observability into `claims_denial_main.py` to track all LLM interactions, token usage, latency, and model performance.
 
 ## What Was Changed
 
@@ -121,7 +121,7 @@ Ensure your Langfuse instance is running:
 
 ### 2. Run the Application
 ```bash
-streamlit run claims_denial_groq_llama.py
+streamlit run claims_denial_main.py
 ```
 
 ### 3. View Tracking Data
@@ -171,7 +171,7 @@ else:
 1. ✅ **Integration Complete**
 2. 🧪 **Test the Application**
    ```bash
-   streamlit run claims_denial_groq_llama.py
+   streamlit run claims_denial_main.py
    ```
 3. 📊 **Verify Tracking**
    - Upload a PDF or enter claim data

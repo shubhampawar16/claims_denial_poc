@@ -1,5 +1,5 @@
 """
-Offline tests for the main app (claims_denial_groq_llama.py).
+Offline tests for the main app (claims_denial_main.py).
 
 No LLM is called and no API key is needed: the tests cover PDF text extraction
 and the Pydantic models / output parsing that the LangChain chains rely on.
@@ -12,7 +12,7 @@ import pytest
 from langchain_core.output_parsers import PydanticOutputParser
 from pydantic import ValidationError
 
-from claims_denial_groq_llama import (
+from claims_denial_main import (
     ClaimData,
     DenialAnalysis,
     PDFParser,

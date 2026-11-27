@@ -9,6 +9,8 @@ An AI-assisted proof of concept for healthcare revenue cycle teams. Upload a pay
 
 Built with **LangChain**, **Groq** (default model `openai/gpt-oss-120b`, configurable), **Pydantic** structured outputs, and **Streamlit**, with optional **Langfuse** tracing for every LLM call.
 
+![Claims Denial Analyzer – upload step](docs/screenshot.png)
+
 > ⚠️ This is a proof of concept. Do not upload real patient data (PHI) unless you have the proper agreements in place with the LLM provider. Review every generated letter before sending it.
 
 ---
@@ -19,7 +21,7 @@ Built with **LangChain**, **Groq** (default model `openai/gpt-oss-120b`, configu
 flowchart LR
     U([Billing / RCM user]) -->|Upload PDF or enter manually| UI
 
-    subgraph APP["Streamlit app — claims_denial_groq_llama.py"]
+    subgraph APP["Streamlit app — claims_denial_main.py"]
         UI[Streamlit UI<br/>4-step workflow<br/>session_state]
         PP[PDFParser<br/>PyPDF2 text extraction]
 
@@ -110,7 +112,7 @@ Prior authorization · Coding/documentation error · Service not covered · Time
 
 | File | Description |
 |---|---|
-| [`claims_denial_groq_llama.py`](claims_denial_groq_llama.py) | **Main app.** Groq-hosted LLM, PDF validation, Langfuse tracing. (The file name is historical: it originally ran on Llama 3.3, which Groq has since retired.) |
+| [`claims_denial_main.py`](claims_denial_main.py) | **Main app.** Groq-hosted LLM, PDF validation, Langfuse tracing |
 | [`claims_denial_python.py`](claims_denial_python.py) | Earlier version of the same workflow on Google Gemini (`gemini-2.5-flash-lite`) |
 | [`claims_denial_agent.py`](claims_denial_agent.py) | Agentic variant: a deterministic 7-step tool workflow (extract → validate CPT → validate diagnosis → payer policy → medical necessity → analyze → letter) with DuckDuckGo web lookups |
 | [`samples/`](samples/) | A fictional denial letter PDF to try the app with, and the script that generates it |
@@ -174,7 +176,7 @@ If Langfuse is not installed or not configured, the app logs `Langfuse not avail
 
 ```bash
 # Main app (Groq)
-streamlit run claims_denial_groq_llama.py
+streamlit run claims_denial_main.py
 
 # Gemini version
 streamlit run claims_denial_python.py
