@@ -117,9 +117,13 @@ Prior authorization · Coding/documentation error · Service not covered · Time
 | [`claims_denial_agent.py`](claims_denial_agent.py) | Agentic variant: a deterministic 7-step tool workflow (extract → validate CPT → validate diagnosis → payer policy → medical necessity → analyze → letter) with DuckDuckGo web lookups |
 | [`samples/`](samples/) | A fictional denial letter PDF to try the app with, and the script that generates it |
 | [`tests/`](tests/) | Offline unit tests (no API key or network needed) |
+| [`docs/`](docs/) | README screenshot |
+| [`LANGFUSE_INTEGRATION.md`](LANGFUSE_INTEGRATION.md) | How Langfuse tracing is wired in and what it records |
 | [`requirements.txt`](requirements.txt) | Runtime dependencies |
 | [`requirements-dev.txt`](requirements-dev.txt) | Test and lint tools |
+| [`pytest.ini`](pytest.ini) | Test configuration |
 | [`.env.example`](.env.example) | Template for the environment variables the apps read |
+| [`LICENSE`](LICENSE) | MIT license |
 
 ---
 
@@ -233,6 +237,19 @@ Use **Start New Analysis** in the sidebar to reset the session.
 - Validation reads only the first 3,000 characters of the document.
 - Appeal letters are drafts and need human review before submission.
 - Possible next steps: OCR, X12 835/837 (EDI) file input, payer-specific letter templates, a CARC/RARC code lookup, batch processing, and a PHI de-identification step before LLM calls.
+
+---
+
+## Recent updates
+
+- **Main app renamed** from `claims_denial_groq_llama.py` to `claims_denial_main.py`. Use `streamlit run claims_denial_main.py`.
+- **New default model.** Groq retired `llama-3.3-70b-versatile` and `llama-3.1-8b-instant`, so all apps now default to `openai/gpt-oss-120b`. You can change it with the `GROQ_MODEL` environment variable.
+- **Unused EDI parser removed** from the main app and the Gemini version. X12 835/837 input is listed under next steps.
+- **Copy to clipboard** now opens an expandable code block with Streamlit's built-in copy icon.
+- **Sample letter added:** a fictional denial letter PDF in `samples/`, plus the script that generates it.
+- **Tests added:** offline pytest tests for PDF extraction and the data models, with `requirements-dev.txt` and `pytest.ini`.
+- **Setup files added:** `.env.example` (a template; no keys are committed), MIT `LICENSE`, `.gitattributes`, a tighter `.gitignore`, and a cleaned-up `requirements.txt` without unused pandas and dateutil.
+- **README** now has architecture diagrams and a screenshot.
 
 ---
 

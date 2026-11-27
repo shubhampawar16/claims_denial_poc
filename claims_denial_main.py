@@ -75,7 +75,7 @@ class PDFValidationResult(BaseModel):
     key_indicators: List[str] = Field(description="Evidence supporting the decision")
 
 # ============================================================================
-# LANGCHAIN COMPONENTS WITH GROQ LLAMA
+# LANGCHAIN COMPONENTS WITH GROQ
 # ============================================================================
 
 class DenialAnalyzer:

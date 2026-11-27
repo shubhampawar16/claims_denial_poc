@@ -76,7 +76,7 @@ pip install langfuse
 ## What Gets Tracked
 
 ### 1. **LLM Calls**
-   - Model: llama-3.3-70b-versatile
+   - Model: value of `GROQ_MODEL` (default `openai/gpt-oss-120b`)
    - Provider: Groq
    - Timestamps for each operation
 
