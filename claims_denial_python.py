@@ -6,8 +6,8 @@ Full Python implementation with LangChain and Google Gemini
 
 import streamlit as st
 from langchain_google_genai import ChatGoogleGenerativeAI
-from langchain.prompts import ChatPromptTemplate
-from langchain.output_parsers import PydanticOutputParser
+from langchain_core.prompts import ChatPromptTemplate
+from langchain_core.output_parsers import PydanticOutputParser
 from pydantic import BaseModel, Field
 from typing import List, Optional
 from datetime import datetime, timedelta
@@ -50,13 +50,13 @@ class ClaimData(BaseModel):
 class DenialAnalyzer:
     """Core LangChain-based denial analysis engine using Google Gemini"""
     
-    def __init__(self, api_key: str, model_name: str = "gemini-2.5-flash"):
+    def __init__(self, api_key: str, model_name: str = "gemini-2.5-flash-lite"):
         """
         Initialize with Google Gemini
         
         Args:
             api_key: Google API key
-            model_name: Gemini model name (gemini-2.5-flash, gemini-2.5-pro, gemini-2.0-flash-exp)
+            model_name: Gemini model name (gemini-2.5-flash-lite, gemini-2.5-pro, gemini-2.0-flash-exp)
         """
         self.llm = ChatGoogleGenerativeAI(
             model=model_name,
@@ -132,7 +132,7 @@ Provide your analysis in the specified JSON format."""
 class AppealLetterGenerator:
     """LangChain-based appeal letter generator using Google Gemini"""
     
-    def __init__(self, api_key: str, model_name: str = "gemini-2.5-flash"):
+    def __init__(self, api_key: str, model_name: str = "gemini-2.5-flash-lite"):
         """
         Initialize with Google Gemini
         
@@ -317,7 +317,7 @@ class PDFParser:
 class PDFClaimExtractor:
     """Extract structured claim information from denial letter PDFs using Gemini AI"""
     
-    def __init__(self, api_key: str, model_name: str = "gemini-2.5-flash"):
+    def __init__(self, api_key: str, model_name: str = "gemini-2.5-flash-lite"):
         """
         Initialize with Google Gemini
         
@@ -423,7 +423,7 @@ def main():
     
     # Load API key from environment
     api_key = os.getenv("GOOGLE_API_KEY")
-    model_name = "gemini-2.5-flash"  # Default model
+    model_name = "gemini-2.5-flash-lite"  # Default model
     
     # Sidebar with minimal controls
     with st.sidebar:
@@ -701,7 +701,7 @@ def main():
             height=600
         )
         
-        col1, col2, col3 = st.columns(3)
+        col1, col2 = st.columns(2)
         
         with col1:
             if st.download_button(
@@ -718,16 +718,16 @@ def main():
                 st.code(edited_letter, language=None)
                 st.info("Copy the text from the box above")
         
-        with col3:
-            if st.button("🔄 Start New Analysis", use_container_width=True):
-                st.session_state.pdf_uploaded = False
-                st.session_state.pdf_text = None
-                st.session_state.extraction_complete = False
-                st.session_state.extracted_data = None
-                st.session_state.analysis = None
-                st.session_state.appeal_letter = None
-                st.session_state.claim_data = None
-                st.rerun()
+        # with col3:
+        #     if st.button("🔄 Start New Analysis", use_container_width=True):
+        #         st.session_state.pdf_uploaded = False
+        #         st.session_state.pdf_text = None
+        #         st.session_state.extraction_complete = False
+        #         st.session_state.extracted_data = None
+        #         st.session_state.analysis = None
+        #         st.session_state.appeal_letter = None
+        #         st.session_state.claim_data = None
+        #         st.rerun()
 
 if __name__ == "__main__":
     main()

@@ -16,9 +16,26 @@ import PyPDF2
 import io
 import os
 from dotenv import load_dotenv
+
 load_dotenv()
-from langfuse_toolkit import LangfuseClient
-langfuse = LangfuseClient()
+
+# Initialize Langfuse for LLM tracking
+# Langfuse CallbackHandler automatically reads from environment variables:
+# - LANGFUSE_PUBLIC_KEY
+# - LANGFUSE_SECRET_KEY  
+# - LANGFUSE_HOST (or LANGFUSE_BASE_URL)
+try:
+    from langfuse.langchain import CallbackHandler
+    # Set the environment variable for host if using LANGFUSE_BASE_URL
+    if os.getenv("LANGFUSE_BASE_URL") and not os.getenv("LANGFUSE_HOST"):
+        os.environ["LANGFUSE_HOST"] = os.getenv("LANGFUSE_BASE_URL")
+    
+    langfuse_handler = CallbackHandler()
+    LANGFUSE_AVAILABLE = True
+except (ImportError, Exception) as e:
+    langfuse_handler = None
+    LANGFUSE_AVAILABLE = False
+    print(f"Langfuse not available: {e}")
 
 # ============================================================================
 # DATA MODELS
@@ -131,7 +148,7 @@ Provide your analysis in the specified JSON format."""
         """Analyze a claim denial"""
         chain = self.create_analysis_chain()
         
-        result = chain.invoke({
+        invoke_params = {
             "claim_number": claim_data.claim_number,
             "patient_name": claim_data.patient_name,
             "service_date": claim_data.service_date,
@@ -141,7 +158,13 @@ Provide your analysis in the specified JSON format."""
             "payer_name": claim_data.payer_name or "Insurance Payer",
             "denial_text": claim_data.denial_text,
             "format_instructions": self.parser.get_format_instructions()
-        })
+        }
+        
+        # Add Langfuse callback if available
+        if LANGFUSE_AVAILABLE and langfuse_handler:
+            result = chain.invoke(invoke_params, config={"callbacks": [langfuse_handler]})
+        else:
+            result = chain.invoke(invoke_params)
         
         return result
 
@@ -212,7 +235,7 @@ Format the letter as a complete, ready-to-use document."""
         """Generate appeal letter"""
         chain = self.create_letter_chain()
         
-        result = chain.invoke({
+        invoke_params = {
             "claim_number": claim_data.claim_number,
             "patient_name": claim_data.patient_name,
             "service_date": claim_data.service_date,
@@ -224,7 +247,13 @@ Format the letter as a complete, ready-to-use document."""
             "root_cause": analysis.root_cause,
             "key_findings": "\n".join(f"- {finding}" for finding in analysis.key_findings),
             "required_documents": "\n".join(f"- {doc}" for doc in analysis.required_documents)
-        })
+        }
+        
+        # Add Langfuse callback if available
+        if LANGFUSE_AVAILABLE and langfuse_handler:
+            result = chain.invoke(invoke_params, config={"callbacks": [langfuse_handler]})
+        else:
+            result = chain.invoke(invoke_params)
         
         return result.content
 
@@ -411,10 +440,16 @@ Provide your validation result in the specified JSON format."""
         # Truncate text if too long (use first 3000 chars for validation)
         truncated_text = pdf_text[:3000] if len(pdf_text) > 3000 else pdf_text
         
-        result = chain.invoke({
+        invoke_params = {
             "document_text": truncated_text,
             "format_instructions": self.parser.get_format_instructions()
-        })
+        }
+        
+        # Add Langfuse callback if available
+        if LANGFUSE_AVAILABLE and langfuse_handler:
+            result = chain.invoke(invoke_params, config={"callbacks": [langfuse_handler]})
+        else:
+            result = chain.invoke(invoke_params)
         
         return result
 
@@ -488,12 +523,17 @@ Provide the extracted information in the specified JSON format."""
         # Use today's date as default
         default_date = datetime.now().strftime("%Y-%m-%d")
         
-        result = chain.invoke({
+        invoke_params = {
             "denial_letter_text": pdf_text,
             "default_date": default_date,
             "format_instructions": self.parser.get_format_instructions()
-        },
-        config={"callbacks": [langfuse.get_callback_handler()]})
+        }
+        
+        # Add Langfuse callback if available
+        if LANGFUSE_AVAILABLE and langfuse_handler:
+            result = chain.invoke(invoke_params, config={"callbacks": [langfuse_handler]})
+        else:
+            result = chain.invoke(invoke_params)
         
         return result
 
@@ -542,6 +582,14 @@ def main():
     with st.sidebar:
         st.subheader("🤖 Model Information")
         st.info(f"**Model:** {model_name}\n\n**Provider:** Groq")
+        
+        # Langfuse tracking status
+        if LANGFUSE_AVAILABLE and langfuse_handler:
+            st.success("✅ **Langfuse Tracking:** Active")
+            st.caption(f"📊 Monitoring LLM calls at {os.getenv('LANGFUSE_BASE_URL', 'localhost:3000')}")
+        else:
+            st.warning("⚠️ **Langfuse Tracking:** Disabled")
+            st.caption("Install langfuse to enable tracking")
         
         st.divider()
         
